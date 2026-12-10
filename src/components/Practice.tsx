@@ -42,6 +42,7 @@ const Practice: React.FC = () => {
     // The valid dot the keyboard has chosen (an index into expectedDots), and whether the drawing has focus.
     const [cursor, setCursor] = useState(0);
     const [focused, setFocused] = useState(false);
+    const pointerFocus = useRef(false);
 
     const restart = () => {
         if (plan) setState(startPractice(plan));
@@ -89,6 +90,8 @@ const Practice: React.FC = () => {
         : k.radial.rings.filter(r => r.motif !== 'dot').map(ringPath);
 
     const onPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
+        pointerFocus.current = true;
+        setFocused(false);
         if (finished || !svg.current) return;
         const matrix = svg.current.getScreenCTM();
         if (!matrix) return;
@@ -140,12 +143,20 @@ const Practice: React.FC = () => {
         const out = keyboardStep(plan, state, cursor, e.key, e.shiftKey);
         if (!out.handled) return;
         e.preventDefault();
+        pointerFocus.current = false;
+        setFocused(true);
         if (out.tap) { commit(out.tap.dot, true, out.tap.result); return; }
         setCursor(out.cursor);
         setMessage(focusMessage(plan, state, out.cursor));
     };
 
-    const onFocus = () => {
+    // Only keyboard focus shows the ring and the key instructions; a mouse or touch tap focuses the drawing too,
+    // and must not hand out a free hint.
+    const onFocus = (e: React.FocusEvent<SVGSVGElement>) => {
+        if (pointerFocus.current) return;
+        let keyboard = true;
+        try { keyboard = e.currentTarget.matches(':focus-visible'); } catch { /* selector unsupported: treat as keyboard */ }
+        if (!keyboard) return;
         setFocused(true);
         setMessage(m => (m ? m : focusMessage(plan, state, cursor)));
     };
@@ -176,7 +187,7 @@ const Practice: React.FC = () => {
                         onPointerDown={onPointerDown}
                         onKeyDown={onKeyDown}
                         onFocus={onFocus}
-                        onBlur={() => setFocused(false)}
+                        onBlur={() => { setFocused(false); pointerFocus.current = false; }}
                         tabIndex={0}
                         role="application"
                         aria-label={`Practice drawing: ${finished ? 'finished' : `${plan.groups[group]}, ${groupDone} of ${inGroup.length} ${inGroup.length === 1 ? SINGULAR[plan.shapes[group]] ?? 'shape' : plan.shapes[group]} drawn`}. Use the arrow keys to choose a dot and Enter or Space to tap it.`}

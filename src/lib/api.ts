@@ -45,7 +45,11 @@ export const analysisErrorKind = (status: number | null): AnalysisErrorKind => {
   return 'unknown';
 };
 
-export const analysisErrorMessage = (status: number | null) => ANALYSIS_MESSAGES[analysisErrorKind(status)];
+/** Sending the same photo again can only help when the failure was not about the photo itself. */
+export const isRetryable = (kind: AnalysisErrorKind): boolean =>
+  kind === 'network' || kind === 'busy' || kind === 'rate-limit' || kind === 'server' || kind === 'unknown';
+
+export const analysisErrorMessage =(status: number | null) => ANALYSIS_MESSAGES[analysisErrorKind(status)];
 
 /** A failed reading, with a message that is safe to show and a kind the screen can act on. */
 export class AnalysisError extends Error {
@@ -93,7 +97,8 @@ export async function analyzeKolam(file: File, { preset, deskew, dots, grid, sig
     }
     try {
       return sanitize(await response.json() as AnalysisResponse);
-    } catch {
+    } catch (err) {
+      if ((err as Error).name === 'AbortError') throw err; // a deliberate abort is not a server fault
       throw new AnalysisError(500); // a reply that is not the expected data is a server fault
     }
   }

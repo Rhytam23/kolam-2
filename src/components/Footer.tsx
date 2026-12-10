@@ -72,15 +72,15 @@ const Footer: React.FC = () => {
                             <li><a className={link} href={REPO} target="_blank" rel="noopener noreferrer">Source code</a></li>
                             <li><a className={link} href={`${REPO}/issues`} target="_blank" rel="noopener noreferrer">Report a problem</a></li>
                         </ul>
-                        <p className="mt-5 text-xs leading-relaxed text-rice/70">Photos are read on our server and deleted straight away. No accounts, cookies or tracking.</p>
+                        <p className="mt-5 text-xs leading-relaxed text-rice/80">Photos are read on our server and deleted straight away. No accounts, cookies or tracking.</p>
                     </nav>
                 </div>
 
-                <p className="mt-12 flex flex-wrap justify-center gap-x-5 gap-y-1 border-t border-brass/25 pt-8 font-script text-lg text-brass-light/90" aria-label="Greetings in the languages of the art forms">
+                <p className="mt-12 flex flex-wrap justify-center gap-x-5 gap-y-1 border-t border-brass/25 pt-8 font-script text-lg text-brass-light" aria-label="Greetings in the languages of the art forms">
                     {greetings.map(g => <span key={g.word} lang={g.lang}>{g.word}</span>)}
                 </p>
 
-                <p className="mt-6 text-center text-xs text-rice/70">&copy; {new Date().getFullYear()} Rhytam Biswas.</p>
+                <p className="mt-6 text-center text-xs text-rice/80">&copy; {new Date().getFullYear()} Rhytam Biswas.</p>
             </div>
         </footer>
     );

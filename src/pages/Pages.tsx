@@ -43,7 +43,7 @@ export const NotFoundPage: React.FC = () => (
         <div className="container mx-auto max-w-6xl text-center">
             <SectionHeading dark level={1} title="This page is not on our doorstep" className="mb-4" />
             <div className="flex justify-center gap-6 mb-6 text-brass-light" aria-hidden>{(['footprints', 'lotus', 'footprints'] as const).map((id, i) => <Ornament key={i} id={id} className="h-10 w-10" />)}</div>
-            <p className="text-lg text-rice/85 mb-8">The address may be mistyped. <Link to="/" className="underline decoration-brass/60 underline-offset-4 hover:text-brass-light">Go to the home page</Link>, or choose an art form:</p>
+            <p className="text-lg text-rice/85 mb-8">The address may be mistyped. <Link to="/" className="underline decoration-brass/60 underline-offset-4 hover:text-brass-light inline-block py-3 -my-3">Go to the home page</Link>, or choose an art form:</p>
             <TraditionGallery />
         </div>
     </section>
