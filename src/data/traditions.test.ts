@@ -68,6 +68,15 @@ describe('traditions', () => {
     walk(join(__dirname, '..'));
     // The ones the audit named must be among them, so the scan cannot silently find nothing.
     expect([...used.rice]).toEqual(expect.arrayContaining([80, 90]));
+    // The audit's named cases, pinned so they stay covered even when no class in the source uses them:
+    // rice at 70% and 80%, and brassLight at 80%, on each theme's plain floor.
+    for (const t of [DEFAULT_THEME, ...TRADITIONS.map(x => x.theme)]) {
+      for (const percent of [70, 80]) expect(contrast(blend(t.rice, t.floor, percent / 100), t.floor), `rice ${percent}% on ${t.floor}`).toBeGreaterThanOrEqual(4.5);
+    }
+    // brassLight at 80% is the known failure (4.35:1 on chittara, 3.6:1 on pookalam's glow): it must not come back.
+    const weak = TRADITIONS.map(x => x.theme).concat(DEFAULT_THEME).filter(t => contrast(blend(t.brassLight, t.floor, 0.8), t.floor) < 4.5);
+    expect(weak.length).toBeGreaterThan(0);
+    expect([...used.brassLight].filter(p => p < 100)).toEqual([]);
     // Solid text (100%) must also hold on the glow, not just on the floor.
     used.rice.add(100); used.brassLight.add(100);
     for (const t of [DEFAULT_THEME, ...TRADITIONS.map(x => x.theme)]) {
