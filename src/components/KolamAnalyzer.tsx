@@ -492,7 +492,7 @@ const KolamAnalyzer: React.FC<{ tradition?: Tradition }> = ({ tradition }) => {
                                 className="block w-full text-sm text-muted file:mr-4 file:py-2.5 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-kaavi/10 file:text-kaavi hover:file:bg-kaavi/20 cursor-pointer"
                             />
                             <p className="text-xs text-muted">Or drop a photo here. Stand directly above the design, in daylight, with all of it in the frame.</p>
-                            <p className="text-xs text-muted">Your photo is read and deleted straight away. <a className="text-kaavi underline" href="/privacy.html#photos">How photos are handled</a></p>
+                            <p className="text-xs text-muted">Your photo is read and deleted straight away. <a className="text-kaavi underline inline-block py-3 -my-3" href="/privacy.html#photos">How photos are handled</a></p>
                         </div>
                         <div className="space-y-3">
                             <div>

@@ -27,6 +27,7 @@ const STEPS = [
 ];
 
 const linkClass = 'underline decoration-brass/60 underline-offset-4 hover:text-brass-light';
+const inlineHit = 'inline-block min-w-10 py-3 -my-3';
 
 /** /read-a-photo: how reading a photo works, and a reader for each art form to choose from. */
 export const ReadGuidePage: React.FC = () => (
@@ -58,7 +59,7 @@ export const ReadGuidePage: React.FC = () => (
                     ))}
                 </ol>
                 <p className="mt-10 text-center text-rice/85">
-                    Your photo is read on our server and deleted straight away; nothing is kept. <a className={linkClass} href="/privacy.html#photos">How photos are handled</a>
+                    Your photo is read on our server and deleted straight away; nothing is kept. <a className={`${linkClass} ${inlineHit}`} href="/privacy.html#photos">How photos are handled</a>
                 </p>
             </div>
         </section>
@@ -104,7 +105,7 @@ export const TraditionReadPage: React.FC<{ tradition: Tradition }> = ({ traditio
                         ))}
                     </ul>
                     <p className="mt-6 text-sm text-rice/85">
-                        No photo to hand? Try the sample: it is this page's own {t.designs[0].title.toLowerCase()}. <Link to={READ_A_PHOTO} className={linkClass}>How reading works</Link>
+                        No photo to hand? Try the sample: it is this page's own {t.designs[0].title.toLowerCase()}. <Link to={READ_A_PHOTO} className={`${linkClass} ${inlineHit}`}>How reading works</Link>
                     </p>
                 </div>
                 <FrameBar className="absolute bottom-0 inset-x-0" />
@@ -118,7 +119,7 @@ export const TraditionReadPage: React.FC<{ tradition: Tradition }> = ({ traditio
                 <CultureDivider tone="rice" spacing={40} className="mb-10" />
                 <div className="container mx-auto max-w-4xl text-center">
                     <p className="text-lg">
-                        Back to <Link to={`/${t.slug}`} className={linkClass}>{t.name}</Link>, or <Link to={`/${t.slug}#walkthrough`} className={linkClass}>learn to draw its designs</Link>.
+                        Back to <Link to={`/${t.slug}`} className={`${linkClass} ${inlineHit}`}>{t.name}</Link>, or <Link to={`/${t.slug}#walkthrough`} className={`${linkClass} ${inlineHit}`}>learn to draw its designs</Link>.
                     </p>
                     <p className="mt-8 text-sm uppercase tracking-widest text-brass-light">Read a photo of another art form</p>
                     <ul className="mt-4 flex flex-wrap justify-center gap-2">

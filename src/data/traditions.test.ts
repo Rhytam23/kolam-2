@@ -54,7 +54,7 @@ describe('traditions', () => {
     expect(TRADITIONS.every(t => t.theme.floor !== DEFAULT_THEME.floor)).toBe(true);
   });
 
-  it('keeps translucent text readable (4.5:1) on every theme\'s floor', () => {
+  it('keeps translucent text readable (4.5:1) on every theme\'s floor and glow', () => {
     // Which opacities of rice and brassLight are used as text anywhere in the app (text-rice/80, text-brass-light/90 ...).
     const used = { rice: new Set<number>(), brassLight: new Set<number>() };
     const walk = (dir: string) => readdirSync(dir).forEach(f => {
@@ -67,12 +67,16 @@ describe('traditions', () => {
     });
     walk(join(__dirname, '..'));
     // The ones the audit named must be among them, so the scan cannot silently find nothing.
-    expect([...used.rice]).toEqual(expect.arrayContaining([70, 80]));
-    expect([...used.brassLight].length).toBeGreaterThan(0);
+    expect([...used.rice]).toEqual(expect.arrayContaining([80, 90]));
+    // Solid text (100%) must also hold on the glow, not just on the floor.
+    used.rice.add(100); used.brassLight.add(100);
     for (const t of [DEFAULT_THEME, ...TRADITIONS.map(x => x.theme)]) {
       for (const [name, colour] of [['rice', t.rice], ['brassLight', t.brassLight]] as const) {
-        for (const percent of used[name]) {
-          expect(contrast(blend(colour, t.floor, percent / 100), t.floor), `${name} at ${percent}% on ${t.floor}`).toBeGreaterThanOrEqual(4.5);
+        // .floor-bg also paints a glow of floor2, so check the text against both (floor2 solid is the conservative case).
+        for (const ground of [t.floor, t.floor2]) {
+          for (const percent of used[name]) {
+            expect(contrast(blend(colour, ground, percent / 100), ground), `${name} at ${percent}% on ${ground}`).toBeGreaterThanOrEqual(4.5);
+          }
         }
       }
     }

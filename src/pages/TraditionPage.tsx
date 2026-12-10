@@ -134,7 +134,7 @@ const TraditionPage: React.FC<{ tradition: Tradition }> = ({ tradition: t }) => 
                             {related && (
                                 <p className="rounded-xl border border-brass/40 px-4 py-3 text-base">
                                     <strong className="text-brass-light">Not to be confused: </strong>
-                                    {t.related!.note} <Link to={`/${related.slug}`} className="underline decoration-brass/60 underline-offset-4 hover:text-brass-light">See {related.name}</Link>.
+                                    {t.related!.note} <Link to={`/${related.slug}`} className="underline decoration-brass/60 underline-offset-4 hover:text-brass-light inline-block py-3 -my-3">See {related.name}</Link>.
                                 </p>
                             )}
                         </Reveal>
