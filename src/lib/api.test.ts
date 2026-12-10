@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ANALYSIS_MESSAGES, AnalysisError, analysisErrorKind, analysisErrorMessage, analyzeKolam } from './api';
+import { ANALYSIS_MESSAGES, AnalysisError, analysisErrorKind, analysisErrorMessage, analyzeKolam, isRetryable, type AnalysisErrorKind } from './api';
 
 const file = new File(['x'], 'k.png', { type: 'image/png' });
 const opts = { preset: 'balanced' as const, deskew: true };
@@ -59,6 +59,23 @@ describe('friendly reading errors', () => {
         vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('<html>oops</html>', { status: 200 })));
         const err = await analyzeKolam(file, opts).catch(e => e);
         expect(err.kind).toBe('server');
+    });
+
+    it('rethrows an abort during the body read instead of calling it a server fault', async () => {
+        const aborted = { ok: true, status: 200, headers: new Headers(), json: () => Promise.reject(new DOMException('Aborted', 'AbortError')) };
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue(aborted));
+        const err = await analyzeKolam(file, opts).catch(e => e);
+        expect(err.name).toBe('AbortError');
+        expect(err).not.toBeInstanceOf(AnalysisError);
+    });
+
+    it('offers a retry only when sending the same photo again could work', () => {
+        const kinds: AnalysisErrorKind[] = ['network', 'busy', 'rate-limit', 'file-too-large', 'file-type', 'file-unreadable', 'server', 'unknown'];
+        const retryable = kinds.filter(isRetryable);
+        expect(retryable).toEqual(['network', 'busy', 'rate-limit', 'server', 'unknown']);
+        expect(isRetryable('file-too-large')).toBe(false);
+        expect(isRetryable('file-type')).toBe(false);
+        expect(isRetryable('file-unreadable')).toBe(false);
     });
 
     it('lets a busy server clear up on its own, then says so if it does not', async () => {

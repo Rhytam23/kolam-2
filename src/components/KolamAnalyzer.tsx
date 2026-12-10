@@ -6,7 +6,7 @@ import DesignPrinciples from './DesignPrinciples';
 import { useKolam } from './KolamContext';
 import { ANALYSIS_PRESETS, type AnalysisPreset, type AnalysisResponse, type PhotoQuality, type Point, type Resemblance } from '../types/kolam';
 import type { TracedArt } from '../utils/traced';
-import { ACCEPTED_TYPES, AnalysisError, MAX_UPLOAD_MB, analysisErrorMessage, analyzeKolam, shrinkImage } from '../lib/api';
+import { ACCEPTED_TYPES, AnalysisError, MAX_UPLOAD_MB, analysisErrorMessage, analyzeKolam, isRetryable, shrinkImage, type AnalysisErrorKind } from '../lib/api';
 import { downloadBlob, parseKolamFile, svgToPng, downloadKolamFile } from '../lib/kolamFile';
 import { countLoops, designPath, designToSvg, diamondDesign, makeSingleLine, rowPattern, snapToLattice } from '../utils/kolamLogic';
 import { tracedDots, tracedSize } from '../utils/traced';
@@ -97,7 +97,8 @@ const KolamAnalyzer: React.FC<{ tradition?: Tradition }> = ({ tradition }) => {
     const abortRef = useRef<AbortController | null>(null);
     const objectUrlRef = useRef<string | null>(null);
     // What to send again when the visitor presses "Try again" after a failed reading.
-    const lastTry = useRef<{ file: File; dots?: Point[] } | null>(null);
+    // Set only when a reading failed in a way that sending the same photo again could fix.
+    const lastTry = useRef<{ file: File; dots?: Point[]; kind: AnalysisErrorKind } | null>(null);
 
     const hasSurface = !!imageUrl || dots.length > 0;
     const zoom = ZOOM_LEVELS[zoomIndex];
@@ -205,6 +206,7 @@ const KolamAnalyzer: React.FC<{ tradition?: Tradition }> = ({ tradition }) => {
         abortRef.current?.abort();
         const controller = new AbortController();
         abortRef.current = controller;
+        lastTry.current = null;
         setLoading(true);
         setError(null);
         setStatus(manualDots ? 'Recreating from your dots…' : 'Reading the design…');
@@ -243,7 +245,8 @@ const KolamAnalyzer: React.FC<{ tradition?: Tradition }> = ({ tradition }) => {
             if ((err as Error).name === 'AbortError') return;
             // Only our own friendly messages are shown; anything unexpected gets the generic one.
             setError(err instanceof AnalysisError ? err.message : analysisErrorMessage(-1));
-            lastTry.current = { file: source, dots: manualDots };
+            const kind: AnalysisErrorKind = err instanceof AnalysisError ? err.kind : 'unknown';
+            lastTry.current = isRetryable(kind) ? { file: source, dots: manualDots, kind } : null;
             setStatus('You can still place dots by hand, or try another photo or image type.');
         } finally {
             if (abortRef.current === controller) setLoading(false);
@@ -251,6 +254,7 @@ const KolamAnalyzer: React.FC<{ tradition?: Tradition }> = ({ tradition }) => {
     };
 
     const loadImage = async (picked: File) => {
+        lastTry.current = null;
         if (!picked.type.startsWith('image/')) {
             setError('Please choose a photo (PNG, JPEG or WebP).');
             return;
